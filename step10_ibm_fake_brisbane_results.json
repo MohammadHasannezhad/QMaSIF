@@ -1,0 +1,167 @@
+{
+  "shots": 2048,
+  "test_patches": 848,
+  "shallow_L2": {
+    "k": 4,
+    "L": 2,
+    "params": 17,
+    "qiskit_pytorch_max_sv_diff": 3.5030134881708364e-07,
+    "exact": {
+      "roc_auc": 65.59830010679957,
+      "pr_auc": 63.79194978976448,
+      "margin": 0.0695466697216034
+    },
+    "ideal_shots": {
+      "roc_auc": 65.55936276254894,
+      "pr_auc": 63.67150847958857,
+      "margin": 0.06931796502276044,
+      "pearson_vs_exact": 0.9988994605568484
+    },
+    "backends": {
+      "FakeBrisbane": {
+        "backend_name": "fake_brisbane",
+        "num_backend_qubits": 127,
+        "active_physical_qubits": [
+          54,
+          63,
+          64,
+          65
+        ],
+        "transpiled_depth": 194,
+        "two_qubit_gate_type": "ECR",
+        "two_qubit_gate_count": 33,
+        "single_qubit_gate_count": 277,
+        "calibration": {
+          "median_t1_us": 208.52477161459638,
+          "median_t2_us": 124.72120787639469,
+          "median_readout_error_pct": 1.30615234375
+        },
+        "raw": {
+          "roc_auc": 65.32351370594517,
+          "pr_auc": 63.631971959891985,
+          "margin": 0.05823385403711678,
+          "pearson_vs_exact": 0.9970771551848177
+        },
+        "rem": {
+          "roc_auc": 65.30404503381988,
+          "pr_auc": 63.63109745317362,
+          "margin": 0.059897533947770365,
+          "pearson_vs_exact": 0.9971414410573954
+        }
+      },
+      "FakeTorino": {
+        "backend_name": "fake_torino",
+        "num_backend_qubits": 133,
+        "active_physical_qubits": [
+          80,
+          81,
+          92,
+          99
+        ],
+        "transpiled_depth": 171,
+        "two_qubit_gate_type": "CZ",
+        "two_qubit_gate_count": 42,
+        "single_qubit_gate_count": 230,
+        "calibration": {
+          "median_t1_us": 187.9303734946639,
+          "median_t2_us": 125.83213182023539,
+          "median_readout_error_pct": 0.927734375
+        },
+        "raw": {
+          "roc_auc": 65.26455144179423,
+          "pr_auc": 63.36605421391064,
+          "margin": 0.061253147583325784,
+          "pearson_vs_exact": 0.9979579898379067
+        },
+        "rem": {
+          "roc_auc": 65.26733268066927,
+          "pr_auc": 63.35579352395384,
+          "margin": 0.062360700770485944,
+          "pearson_vs_exact": 0.9980580287038167
+        }
+      }
+    }
+  },
+  "flagship_L3": {
+    "k": 4,
+    "L": 3,
+    "params": 23,
+    "qiskit_pytorch_max_sv_diff": 3.9892183537060255e-07,
+    "exact": {
+      "roc_auc": 65.0882208971164,
+      "pr_auc": 61.911151065652035,
+      "margin": 0.06898412108421326
+    },
+    "ideal_shots": {
+      "roc_auc": 65.02870238519046,
+      "pr_auc": 61.81394570602387,
+      "margin": 0.06859511424371878,
+      "pearson_vs_exact": 0.9992954887784635
+    },
+    "backends": {
+      "FakeBrisbane": {
+        "backend_name": "fake_brisbane",
+        "num_backend_qubits": 127,
+        "active_physical_qubits": [
+          54,
+          63,
+          64,
+          65
+        ],
+        "transpiled_depth": 306,
+        "two_qubit_gate_type": "ECR",
+        "two_qubit_gate_count": 54,
+        "single_qubit_gate_count": 433,
+        "calibration": {
+          "median_t1_us": 208.52477161459638,
+          "median_t2_us": 124.72120787639469,
+          "median_readout_error_pct": 1.30615234375
+        },
+        "raw": {
+          "roc_auc": 64.51917942328231,
+          "pr_auc": 61.31405089648898,
+          "margin": 0.05358506555678266,
+          "pearson_vs_exact": 0.9970791430183671
+        },
+        "rem": {
+          "roc_auc": 64.5197356710573,
+          "pr_auc": 61.3095874571328,
+          "margin": 0.055098195934990435,
+          "pearson_vs_exact": 0.9970768976165204
+        }
+      },
+      "FakeTorino": {
+        "backend_name": "fake_torino",
+        "num_backend_qubits": 133,
+        "active_physical_qubits": [
+          80,
+          92,
+          98,
+          99
+        ],
+        "transpiled_depth": 264,
+        "two_qubit_gate_type": "CZ",
+        "two_qubit_gate_count": 69,
+        "single_qubit_gate_count": 355,
+        "calibration": {
+          "median_t1_us": 187.9303734946639,
+          "median_t2_us": 85.71113411813488,
+          "median_readout_error_pct": 1.42822265625
+        },
+        "raw": {
+          "roc_auc": 64.74612851548595,
+          "pr_auc": 61.4605279721879,
+          "margin": 0.056843874472731704,
+          "pearson_vs_exact": 0.9982846912388986
+        },
+        "rem": {
+          "roc_auc": 64.7316660733357,
+          "pr_auc": 61.436047775932344,
+          "margin": 0.05855636663556907,
+          "pearson_vs_exact": 0.998342583656958
+        }
+      }
+    }
+  },
+  "runtime_s": 923.7972977161407
+}
