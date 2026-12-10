@@ -1,99 +1,89 @@
-# QMaSIF: E(3)-Invariant Geometric Quantum Learning for Protein Interface Site Prediction
+# QMaSIF: $\mathrm{E}(3)$-Invariant Geometric Quantum Learning for Protein Interface Site Prediction
 
-Official reproducible codebase for the manuscript:
+Official reproducible codebase for **QMaSIF**, an $\mathrm{E}(3)$-invariant hybrid quantum-classical architecture combining shared-scale $SU(2)$ data re-uploading, Euclidean distance-conditioned Ising-$ZZ$ entanglement ($\propto 1/d_{ij}$), and global $SU(2)$ mixing for unbound protein--protein interaction (PPI) interface site prediction.
 
-> **QMaSIF: $\text{E}(3)$-Invariant Geometric Quantum Learning via Data Re-uploading $SU(2)$ Rotations and Distance-Conditioned Ising-$ZZ$ Entanglement for Protein Interface Site Prediction**  
-> Mohammad Hasannezhad Soufyani — Department of Computer Science, University of Tabriz
+## Key Highlights & Benchmark Summary
 
----
+Without claiming quantum computational speedup, this repository implements a controlled iso-feature and iso-parameter evaluation across **100 experimental DB5.5 complexes** (**76 homology-independent clusters** at $\le 30\%$ BLOSUM62 Smith--Waterman sequence identity; **28,787 exposed surface residues**) against **12 classical baselines**:
 
-## Overview
-
-**QMaSIF** is an ultra-lightweight, $\text{E}(3)$-invariant hybrid quantum-classical architecture for predicting protein–protein interaction (PPI) interface sites directly from unbound monomer surface patches.
-
-- **Unbound Monomer Descriptors:** Deterministic farthest-point sampling (FPS, $R_{\text{cut}}=8.0\,\text{\AA}$, $k=4$ default) over three Gaussian-smoothed $\text{E}(3)$-invariant surface fields: Debye–Hückel screened electrostatics ($q$), Wimley–White/Kyte–Doolittle interfacial hydrophobicity ($h$), and half-sphere exposure/packing ($s$).
-- **Quantum Ansatz ($k=4$ qubits, $L=3$ layers):** Shared-scale $SU(2)$ data re-uploading, all-to-all Euclidean distance-conditioned Ising-$ZZ$ entanglement ($\theta_{ij}^{(l)} = \gamma_l / (d_{ij}+\epsilon)$), and shared global $SU(2)$ mixing layers.
-- **Dual Readout Variants:**
-  - **Flagship Pseudo-Canonical Readout (23 params at $L=3$):** Practically permutation-invariant on generic continuous coordinates.
-  - **Sorting-Free Symmetric Readout (21 params at $L=3$):** Analytically $S_k$-permutation-invariant across all $4!=24$ permutations even under adversarial exact feature ties ($\max|\Delta\text{logit}| = 2.98\times 10^{-7}$).
-
----
-
-## Key Quantitative Results (Manuscript Summary)
-
-### Protocol A — Primary 5-Fold Cluster-Level CV (60 DB5.5 Complexes, 37 Independent Clusters, $\le 30\%$ BLOSUM62 Identity)
-
-| Model Architecture | Params | Pooled OOF | 5-Fold Mean ± SD | Cluster Mean [95% CI] | Full-Surf OOF ($N=17{,}416$) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **QMaSIF ($L=3$, Flagship)** | **23** | **65.37%** | **65.60 ± 1.83%** | **64.19% [59.26, 68.90]** | **66.20%** |
-| QMaSIF ($L=2$, Shallow) | 17 | 64.37% | 64.34 ± 4.54% | 62.22% [57.58, 66.80] | 64.63% |
-| QMaSIF Symmetric Readout (Exact $S_k$) | 21 | 63.80% | 64.37 ± 3.06% | 62.71% [58.13, 67.07] | 64.46% |
-| Classical EGNN ($\text{E}(3)$-inv.) | 3,345 | 63.30% | 63.48 ± 1.58% | 61.52% [56.92, 65.80] | 64.39% |
-| Fair Classical MLP (18-dim) | 321 | 61.64% | 61.78 ± 3.85% | 61.35% [57.04, 65.47] | 61.83% |
-| Shared-Param Classical GNN | 23 | 61.64% | 61.87 ± 2.87% | 61.11% [56.70, 65.17] | 62.08% |
-| Iso-Param Tiny DeepSet MLP | 17 | 61.63% | 62.71 ± 1.98% | 61.39% [57.05, 65.39] | 64.08% |
-| Iso-Param Linear (18-dim) | 19 | 61.10% | 62.07 ± 3.00% | 60.81% [56.18, 65.13] | 62.57% |
-| Shared-Param Ising-GNN | 23 | 60.71% | 61.33 ± 0.87% | 61.13% [56.81, 64.99] | 60.99% |
-| Shared-Param Fourier-GNN | 23 | 60.49% | 61.47 ± 1.61% | 61.92% [57.23, 66.40] | 60.09% |
-| Shared-Param Fourier-Ising GNN | 23 | 59.36% | 60.42 ± 3.63% | 59.48% [55.50, 63.21] | 59.84% |
-| Center-Only Logistic | 4 | 59.21% | 60.17 ± 1.64% | 59.85% [55.87, 63.74] | 59.56% |
-
-- **Statistical Rigor ($m=9$ baselines):** Primary independent 37-cluster tests yield unadjusted gains across 8/9 baselines ($p_{37} \le 0.0423$; 6 strictly positive 95% cluster bootstrap CIs) that become conservative under family-wise Holm–Bonferroni correction ($p_{37}^{\text{Holm}} = 0.0617$ vs. Center-Only Logistic; $0.0885$ vs. EGNN). Secondary complex-level paired Wilcoxon tests remain significant across all 9 baselines ($p_{60}^{\text{Holm}} \le 0.0333$).
-- **Calibration & Latency (Balanced OOF $N=5{,}154$):** Lowest OOF **Brier score (`0.2342`)** and **NLL (`0.6625`)** with low **ECE (`0.0264`)** vs. Classical EGNN (`0.2386` / `0.6721`), running at **33.71 ms/complex** (`116.1 µs/residue`) on CPU.
-- **Mechanistic Error Modes ($N=60$):** Per-complex full-surface ROC-AUC correlates strongly with interface hydrophobicity contrast $\Delta\bar{h}$ (Pearson $r = +0.543$, $p = 7.54\times 10^{-6}$): **67.58% ± 10.65%** on 51 hydrophobic-enriched interfaces (`1XD3`: 91.61%, `1CLV`: 81.74%) vs. **50.37% ± 16.31%** on 9 polar/inverted interfaces (`1QA9`: 23.62%, `1KAC`: 33.07%).
-- **Hardware-Realistic Noise Benchmarks (Protocol B, $N=848$ unseen patches, 2,048 shots):** Offline Qiskit transpilation (`opt_level=3`, statevector parity $\le 3.99\times 10^{-7}$) compiles both $L=2$ and $L=3$ onto **4 adjacent physical qubits** on IBM `FakeBrisbane` (Eagle r3, native ECR) and `FakeTorino` (Heron r1, native CZ) with **$\le 0.57\%$ ROC-AUC degradation** and score fidelity **$r \ge 0.9971$** (`FakeTorino` $L=3$: $-0.34\%$, $r=0.9983$).
-- **3D PyMOL Localization (Protocol B):** Unseen complex `1AK4` achieves **83.09%** full-surface ROC-AUC ($r = -0.483, p = 5.40\times 10^{-8}$).
+* **Dual Symmetry Readouts:**
+  * *Flagship Pseudo-Canonical Readout* ($L=3$, **23 parameters**): deterministic quantized lexicographic ordering (`0.00` deviation on generic continuous patches).
+  * *Sorting-Free Symmetric Readout* ($L=3$, **21 parameters**): exact analytic $S_k$-invariance verified across all $4! = 24$ permutations ($\le 2.98 \times 10^{-7}$) even under adversarial exact feature ties.
+* **Multi-Framework Parity:** Float32 numerical parity verified against PennyLane Parameter-Shift Rule ($\le 3.58 \times 10^{-7}$) and Qiskit `AerSimulator` statevector ($\le 3.99 \times 10^{-7}$).
+* **Protocol A (60 Complexes, 37 Clusters, 5-Fold Cluster-Level CV; Max Cross-Fold ID 26.67%):**
+  * Flagship **QMaSIF (23p)** achieves **65.37%** pooled balanced OOF and **66.20%** full-surface OOF ROC-AUC with the lowest Brier score (**0.2342**), outperforming all 12 classical baselines—including lightweight-to-standard EGNNs (49p: 61.03%, 83p: 61.46%, 261p: 62.97%, 3,345p: 63.30%) and four exact 23-parameter structural/Fourier mirrors (59.36%--61.64%).
+* **Zero-Shot Independent External Cohort (40 Unseen DB5.5 Complexes, 39 Clusters; Max ID vs. Protocol A: 26.79%):**
+  * Evaluated strictly zero-shot using locked Protocol A 5-fold ensembles. **QMaSIF (23p)** attains **63.14%** balanced (**64.06%** full-surface; single-fold $62.49 \pm 0.91\%$), trailing lightweight/compact EGNNs (**64.97%--65.20%** balanced; Compact EGNN $p_{39}^{\text{Holm}} = 0.0495$), while retaining $3\text{--}5\times$ lower single-fold variance than 23-parameter classical mirrors ($\pm 0.91\%$ vs. $\pm 2.95\%\text{--}4.52\%$).
+  * Across all **100 complexes (76 independent clusters)**, QMaSIF reaches **statistical parity** with lightweight-to-standard EGNNs ($\Delta_{\text{cluster}} \le +0.59\%$, $p_{76} \ge 0.3844$).
+* **Mechanistic Diagnostics (`step12_diagnose_external.py` & `step13_test_qmasif_v2.py`):**
+  * Links error modes to interface hydrophobicity contrast ($r = +0.543$ internal; $+0.618$ vs. $+0.734$ external), an external shift in single-residue linear separability (Center-Only Logistic: $59.17\% \to 63.99\%$) favoring EGNN residual skip connections, and periodic phase wrapping.
+  * Follow-up `QMaSIF-v2` controls (bounded angles, free $\langle Z_0 Z_j \rangle$ correlators, Gaussian distance kernel, radial $d_{0i}$ channel) remain in the **62.28%--63.33%** external ROC-AUC range.
+* **Hardware-Realistic Noise & 3D Interpretability:**
+  * Calibrated IBM `FakeBrisbane` (Eagle r3) and `FakeTorino` (Heron r1) heavy-hex transpilation benchmarks confirm strong noise resilience ($\le 0.57\%$ ROC-AUC loss, Pearson $r \ge 0.9971$).
+  * Multi-patch gradient trainability ($k, L \le 8$) across 10 diverse unseen PDB patches and PyMOL 3D hotspot localization on unseen complex `1AK4` (**83.09%** full-surface ROC-AUC).
 
 ---
 
-## Installation
+## Repository Structure
 
-```bash
-pip install -r requirements.txt
-# Additional Qiskit packages required for Step 10 (IBM FakeBrisbane / FakeTorino benchmarks):
-pip install qiskit qiskit-aer qiskit-ibm-runtime
+```text
+QMaSIF/
+├── qmasif_core.py                              # Vectorized PyTorch statevector & density-matrix VQC engine
+├── step2_build_pdb_dataset.py                  # Unbound monomer surface fields & deterministic FPS patch extraction
+├── step3_train_and_benchmark.py                # Protocol B holdout training, EGNN/MLP baselines & rotational stress tests
+├── step7_priority1_cluster_cv.py               # Protocol A 5-fold BLOSUM62 cluster-level CV (60 complexes, 37 clusters)
+├── step9_final_reviewer_checks.py              # 23p classical mirrors, Holm-Bonferroni & adversarial symmetry checks
+├── step12_light_egnn_and_external_test.py      # Lightweight EGNN spectrum (49p, 83p, 261p) & 5-fold ensemble training
+├── step12_part2_external_eval.py               # Zero-shot 40-complex external DB5.5 evaluation & 100-complex stats
+├── step12_diagnose_external.py                 # Single-fold vs. ensemble variance & external hydrophobicity diagnostics
+├── step13_test_qmasif_v2.py                    # QMaSIF-v2 controls (bounded angles, <Z_0 Z_j>, Gaussian kernel, d_0i)
+├── run_all.py                                  # Unified pipeline runner (supports full run or Steps 12-13 only)
+├── figures/                                    # Publication-ready figures (incl. Fig_External_and_LightEGNN.png)
+└── results/                                    # Saved JSON benchmark outputs & summary tables
 ```
 
 ---
 
-## Step-by-Step Mapping to Manuscript Artifacts
+## Quick Start
 
-| Step | Script | Manuscript Tables / Figures | Key Outputs | Approx. CPU Time |
-| :---: | :--- | :--- | :--- | :---: |
-| **1** | `step1_verify_core.py` | **Table 1** (PennyLane parameter-shift parity, non-zero gradients, physical sensitivity, $\text{E}(3)$ & generic perm) | Console verification report | ~5 s |
-| **2** | `step2_build_pdb_dataset.py` | **Table 2** (60 DB5.5 PDBs, 37 BLOSUM62 $\le 30\%$ clusters, zero-leakage check) | `qmasif_real_pdb_site_dataset.pt`, `pdb_cache/` | ~15 s (cached) |
-| **3** | `step3_train_and_benchmark.py` | **Table 7**, **Figs. 4–6** (Protocol B 5-seed holdout & $SO(3)+50\,\text{\AA}$ stress test) | `qmasif_best_model.pt`, `step3_benchmark_results.json`, `Fig2–Fig4a` | ~8 min |
-| **4** | `step4_ablations.py` | **Table 8**, **Fig. 7** (Protocol B qubit width $k$ & depth $L$ scaling sweeps) | `step4_ablation_results.json`, `Fig4b_Ablations_and_Scaling.png` | ~12 min |
-| **5** | `step5_nisq_and_bp.py` | **Fig. 8** (Vectorized density-matrix depolarizing noise $p\in[0\%,15\%]$ & finite-shot stability) | `step5_nisq_bp_results.json`, `Fig5a_NISQ_Noise_and_Shots.png` | ~3 min |
-| **6** | `step6_pymol_interpretability.py` | **Fig. 10** (Full-surface inference on 2,855 residues, 3-zone enrichment, `1AK4` PyMOL export) | `step6_interpretability_results.json`, `Fig5bc_*`, `pymol/` | ~20 s |
-| **7** | `step7_priority1_cluster_cv.py` | **Tables 3–4** (Protocol A 5-fold cluster CV across 60 PDBs / 37 clusters + iso-param baselines) | `step7_cluster_cv_results.json`, `Fig_Priority1_*` | ~20 min |
-| **8** | `step8_priority2_3_ablation_and_symmetry.py` | **Table 1** (24-perm tie test), **Table 6**, **Fig. 3** (Fair $L=3$ 5-fold ablations & Symmetric Readout) | `step8_ablation_cv_results.json`, `Fig_Priority2_*` | ~45 min |
-| **9** | `step9_final_reviewer_checks.py` | **Tables 3–4** (23p GNN/Ising mirrors), **Fig. 12** (10-patch gradient trainability) | `step9_final_reviewer_results.json`, `Fig6_Barren_Plateaus.png` | ~12 min |
-| **10** | `step10_qiskit_fake_brisbane.py` | **Table 1** (Qiskit parity), **Table 9**, **Fig. 9** (IBM `FakeBrisbane` & `FakeTorino` $L=2, L=3$ noise + REM) | `qmasif_best_model_L3.pt`, `step10_ibm_fake_brisbane_results.json`, `Fig_Hardware_FakeBrisbane.png` | ~15 min |
-| **11** | `step11_fourier_and_error_analysis.py` | **Tables 3–5** (23p Fourier mirrors, Holm $m=9$, Brier/ECE/latency), **Fig. 11** (weights & 60-complex error modes) | `step11_fourier_and_error_analysis.json`, `Fig_Fourier_Calibration_ErrorModes.png` | ~19 min |
-| **12** | `polish_step11_figure.py` | **Fig. 11** (Recover 4-char PDB codes & non-negative error-bar polish without retraining) | Updates `step11_*.json` & `Fig_Fourier_Calibration_ErrorModes.png` | ~2 s |
-| **13** | `update_fig2_for_overleaf.py` | **Fig. 2** (Parameter efficiency frontier & paired cluster bootstrap CI plot) | `Fig_Priority1_ClusterCV_IsoParam.png` | ~2 s |
+### 1. Environment Setup
+```bash
+pip install torch numpy scipy scikit-learn matplotlib biopython pennylane qiskit qiskit-aer qiskit-ibm-runtime
+```
+
+### 2. Reproducing Key Experiments
+
+Run the lightweight EGNN spectrum and 40-complex zero-shot external benchmark (Steps 12--13):
+```bash
+python run_all.py --external-only
+```
+
+Or execute individual scripts directly:
+```bash
+# Train Protocol A 5-fold ensembles (QMaSIF + Lightweight-to-Standard EGNNs + 23p Mirrors)
+python step12_light_egnn_and_external_test.py
+
+# Zero-shot evaluation on 40 unseen DB5.5 complexes (39 clusters) & 100-complex combined stats
+python step12_part2_external_eval.py
+
+# Single-fold vs. ensemble variance & external hydrophobicity contrast diagnostics
+python step12_diagnose_external.py
+
+# QMaSIF-v2 architectural control diagnostics (bounded angles, free <Z_0 Z_j>, Gaussian kernel, radial d_0i)
+python step13_test_qmasif_v2.py
+```
 
 ---
 
-## Reproducing Experiments
+## Citation
 
-```bash
-# 1. Verify all scripts, checkpoints, and directories
-python run_all.py --check
+If you use this code or benchmark in your research, please cite:
 
-# 2. Fast smoke test (Steps 1, 2, 6 using saved checkpoint)
-python run_all.py --quick
-
-# 3. Run a single step (e.g., Step 10 IBM hardware benchmark or Step 11 Fourier/error analysis)
-python run_all.py --step 10
-python run_all.py --step 11
-
-# 4. Resume from Step 10 through Step 13
-python run_all.py --from-step 10
-
-# 5. Full reproduction from scratch (Steps 1 through 13)
-python run_all.py --full
+```bibtex
+@article{hasannezhad2026qmasif,
+  title   = {QMaSIF: E(3)-Invariant Geometric Quantum Learning via Data Re-uploading SU(2) Rotations and Distance-Conditioned Ising-ZZ Entanglement for Protein Interface Site Prediction},
+  author  = {Hasannezhad Soufyani, Mohammad},
+  year    = {2026},
+  note    = {Department of Computer Science, University of Tabriz}
+}
 ```
-
-Pre-computed raw JSON outputs for every experiment are archived in `results/`, publication figures in `figures/`, trained Protocol B checkpoints in `qmasif_best_model.pt` ($L=2$) and `qmasif_best_model_L3.pt` ($L=3$), and PyMOL visualization files in `pymol/`.
